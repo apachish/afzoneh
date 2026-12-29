@@ -3,7 +3,7 @@
   <div>
     <h1>Themes and plugins for WordPress</h1>
     <p>Preview it, buy it, and download the files from your account.</p>
-    <?php if (class_exists('WooCommerce')) : ?>
+    <?php if (class_exists('WooCommerce')) : get_product_search_form(); ?>
       <a class="btn" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">Browse products</a>
     <?php endif; ?>
     <div class="tabs" aria-label="Change preview color">
