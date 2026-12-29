@@ -11,7 +11,7 @@ add_action('after_setup_theme', function () {
 
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('afzoneh-font', 'https://fonts.googleapis.com/css2?family=Lexend:wght@400;700;900&display=swap', [], null);
-    wp_enqueue_style('afzoneh', get_stylesheet_uri(), [], '1.2.0');
+    wp_enqueue_style('afzoneh', get_stylesheet_uri(), [], '1.3.0');
     wp_enqueue_script('afzoneh', get_template_directory_uri() . '/assets/main.js', ['jquery'], '1.0.0', true);
     if (class_exists('WooCommerce')) wp_enqueue_script('wc-cart-fragments');
 });
@@ -78,3 +78,29 @@ add_action('woocommerce_single_product_summary', function () {
     foreach ($rows as $k => $v) echo '<div><dt>' . esc_html($k) . '</dt><dd>' . wp_kses_post($v) . '</dd></div>';
     echo '</dl>';
 }, 35);
+
+/* Use the classic checkout so checkout hooks run */
+add_filter('the_content', function ($content) {
+    if (function_exists('is_checkout') && is_checkout() && has_block('woocommerce/checkout')) {
+        return '[woocommerce_checkout]';
+    }
+    return $content;
+}, 1);
+
+/* Extra checkout field */
+add_action('woocommerce_after_order_notes', function ($checkout) {
+    woocommerce_form_field('afz_site_url', [
+        'type'  => 'url',
+        'label' => 'Your website URL',
+        'class' => ['form-row-wide'],
+    ], $checkout->get_value('afz_site_url'));
+});
+add_action('woocommerce_checkout_create_order', function ($order) {
+    if (!empty($_POST['afz_site_url'])) {
+        $order->update_meta_data('_afz_site_url', esc_url_raw(wp_unslash($_POST['afz_site_url'])));
+    }
+});
+add_action('woocommerce_admin_order_data_after_billing_address', function ($order) {
+    $url = $order->get_meta('_afz_site_url');
+    if ($url) echo '<p><strong>Website:</strong> ' . esc_html($url) . '</p>';
+});
